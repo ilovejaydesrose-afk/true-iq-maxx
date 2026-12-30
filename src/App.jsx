@@ -1,155 +1,395 @@
 
 import React, { useEffect, useRef, useState } from "react";
+import {
+  Brain, Zap, Grid3X3, Target, Puzzle, Trophy, ArrowLeft,
+  Play, RotateCcw, ChevronRight, Sparkles, Clock, Star,
+  Activity, Gamepad2, Shield, Flame
+} from "lucide-react";
+import "./style.css";
 
-const icons = ["🚀", "🧠", "⚡", "🎯", "🌙", "💎", "🔥", "🪐"];
-
-const puzzles = [
-  { sequence: "2, 4, 8, 16, ?", choices: [24, 30, 32, 36], answer: 32, explanation: "Each number is multiplied by 2." },
-  { sequence: "3, 6, 11, 18, ?", choices: [25, 26, 27, 29], answer: 27, explanation: "The differences are +3, +5, +7, +9." },
-  { sequence: "1, 1, 2, 3, 5, 8, ?", choices: [11, 12, 13, 15], answer: 13, explanation: "Each number is the sum of the previous two." },
-  { sequence: "100, 90, 81, 73, ?", choices: [64, 65, 66, 67], answer: 66, explanation: "Subtract 10, then 9, then 8, then 7." },
-  { sequence: "2, 6, 18, 54, ?", choices: [108, 144, 162, 216], answer: 162, explanation: "Each number is multiplied by 3." },
-  { sequence: "5, 10, 20, 35, ?", choices: [45, 50, 55, 60], answer: 55, explanation: "Add 5, then 10, then 15, then 20." },
-  { sequence: "81, 27, 9, 3, ?", choices: [0, 1, 2, 6], answer: 1, explanation: "Each number is divided by 3." },
-  { sequence: "1, 4, 9, 16, ?", choices: [20, 24, 25, 36], answer: 25, explanation: "These are consecutive square numbers." }
+const games = [
+  {
+    id: "memory",
+    name: "Memory Matrix",
+    category: "MEMORY",
+    description: "Train your memory by matching hidden pairs.",
+    icon: Grid3X3,
+    color: "purple",
+    difficulty: "Easy – Medium",
+    duration: "2–5 min"
+  },
+  {
+    id: "reaction",
+    name: "Reaction Test",
+    category: "REFLEXES",
+    description: "Test how quickly your brain reacts to visual signals.",
+    icon: Zap,
+    color: "orange",
+    difficulty: "Easy",
+    duration: "1–2 min"
+  },
+  {
+    id: "logic",
+    name: "Logic Sequences",
+    category: "LOGIC",
+    description: "Discover patterns and solve challenging number sequences.",
+    icon: Puzzle,
+    color: "blue",
+    difficulty: "Medium – Hard",
+    duration: "3–5 min"
+  },
+  {
+    id: "dodge",
+    name: "Neuro Dodge",
+    category: "FOCUS",
+    description: "Avoid obstacles and test your concentration.",
+    icon: Target,
+    color: "green",
+    difficulty: "Medium",
+    duration: "Endless"
+  }
 ];
 
-const shuffle = array => [...array].sort(() => Math.random() - 0.5);
+function App() {
+  const [activeGame, setActiveGame] = useState(null);
+
+  return (
+    <div className="app-shell">
+      <header className="navbar">
+        <div className="nav-brand" onClick={() => setActiveGame(null)}>
+          <div className="brand-icon"><Brain size={23} /></div>
+          <span>NEURO<span className="brand-accent">LAB</span></span>
+        </div>
+
+        <nav className="nav-links">
+          <button className={!activeGame ? "nav-link active" : "nav-link"} onClick={() => setActiveGame(null)}>Explore</button>
+          <a className="nav-link" href="#games" onClick={() => setActiveGame(null)}>Games</a>
+          <a className="nav-link" href="#about" onClick={() => setActiveGame(null)}>About</a>
+        </nav>
+
+        <div className="nav-status">
+          <span className="status-dot" />
+          BRAIN TRAINING
+        </div>
+      </header>
+
+      {activeGame ? (
+        <main className="game-page">
+          <button className="back-button" onClick={() => setActiveGame(null)}>
+            <ArrowLeft size={17} /> Back to games
+          </button>
+
+          {activeGame === "memory" && <MemoryGame />}
+          {activeGame === "reaction" && <ReactionGame />}
+          {activeGame === "logic" && <LogicGame />}
+          {activeGame === "dodge" && <DodgeGame />}
+        </main>
+      ) : (
+        <Home onPlay={setActiveGame} />
+      )}
+
+      <footer className="footer">
+        <div className="footer-brand"><Brain size={18} /> NEUROLAB</div>
+        <span>Train your mind. Challenge your limits.</span>
+        <span>© 2026 NEUROLAB</span>
+      </footer>
+    </div>
+  );
+}
+
+function Home({ onPlay }) {
+  return (
+    <main>
+      <section className="hero">
+        <div className="hero-orb orb-one" />
+        <div className="hero-orb orb-two" />
+
+        <div className="hero-content">
+          <div className="eyebrow"><Sparkles size={14} /> YOUR MIND IS YOUR GREATEST TOOL</div>
+          <h1>Unlock your<br /><span>mental potential.</span></h1>
+          <p className="hero-description">
+            Challenge your brain with interactive games designed to train
+            memory, reaction speed, logic and concentration.
+          </p>
+          <div className="hero-actions">
+            <button className="primary-button" onClick={() => onPlay("memory")}>
+              Start training <ChevronRight size={18} />
+            </button>
+            <a className="secondary-button" href="#games">Explore games</a>
+          </div>
+          <div className="hero-trust">
+            <div className="trust-item"><Shield size={15} /> Free to play</div>
+            <div className="trust-item"><Activity size={15} /> Four brain challenges</div>
+            <div className="trust-item"><Flame size={15} /> Build your skills</div>
+          </div>
+        </div>
+
+        <div className="hero-visual">
+          <div className="brain-glow" />
+          <div className="brain-card">
+            <div className="brain-card-top">
+              <span>NEURAL ACTIVITY</span><span className="live-tag">● LIVE</span>
+            </div>
+            <div className="brain-art"><Brain size={112} strokeWidth={1.1} /></div>
+            <div className="brain-wave">
+              {[25, 42, 30, 65, 38, 78, 48, 90, 43, 62, 32, 70, 45, 85, 35, 57, 28, 72].map((h, i) =>
+                <span key={i} style={{ height: `${h}%` }} />
+              )}
+            </div>
+            <div className="brain-card-bottom">
+              <span>FOCUS MODE</span><strong>ACTIVATED</strong>
+            </div>
+          </div>
+          <div className="floating-chip chip-top"><Zap size={15} /> Reaction</div>
+          <div className="floating-chip chip-bottom"><Puzzle size={15} /> Logic</div>
+        </div>
+      </section>
+
+      <section className="stats-strip">
+        <div className="stat-block"><span className="stat-number">04</span><span className="stat-label">BRAIN GAMES</span></div>
+        <div className="stat-block"><span className="stat-number">∞</span><span className="stat-label">WAYS TO IMPROVE</span></div>
+        <div className="stat-block"><span className="stat-number">01</span><span className="stat-label">GOAL: YOUR BEST</span></div>
+      </section>
+
+      <section className="games-section" id="games">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow"><span className="eyebrow-line" /> THE TRAINING PROGRAM</div>
+            <h2>Choose your <span>challenge.</span></h2>
+            <p>Four ways to put your mind to the test.</p>
+          </div>
+          <div className="section-count">01 — 04 <Grid3X3 size={17} /></div>
+        </div>
+
+        <div className="games-grid">
+          {games.map((game, index) => {
+            const Icon = game.icon;
+            return (
+              <button className={`game-card ${game.color}`} key={game.id} onClick={() => onPlay(game.id)}>
+                <div className="game-card-top">
+                  <div className="game-icon"><Icon size={24} /></div>
+                  <span className="game-number">0{index + 1}</span>
+                </div>
+                <div className="game-category">{game.category}</div>
+                <h3>{game.name}</h3>
+                <p>{game.description}</p>
+                <div className="game-card-meta">
+                  <span>{game.difficulty}</span><span><Clock size={13} /> {game.duration}</span>
+                </div>
+                <div className="game-card-bottom">
+                  <span>Play game</span><span className="card-arrow"><ChevronRight size={17} /></span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="about-section" id="about">
+        <div className="about-icon"><Brain size={30} /></div>
+        <div>
+          <div className="eyebrow">THE NEUROLAB METHOD</div>
+          <h2>Challenge yourself. <span>Every day.</span></h2>
+          <p>Practice different mental skills through short, interactive challenges. Track your own progress and aim to beat your personal best.</p>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function GameHeader({ icon: Icon, category, title, description }) {
+  return (
+    <div className="game-heading">
+      <div className="game-heading-icon"><Icon size={26} /></div>
+      <div>
+        <div className="eyebrow">{category}</div>
+        <h1>{title}</h1>
+        <p>{description}</p>
+      </div>
+    </div>
+  );
+}
+
+function GamePanel({ children }) {
+  return <div className="game-panel">{children}</div>;
+}
+
+function GameStats({ items }) {
+  return (
+    <div className="game-stats">
+      {items.map((item, i) => (
+        <div className="game-stat" key={i}>
+          <span>{item.label}</span><strong>{item.value}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function MemoryGame() {
-  const createCards = () => shuffle([...icons, ...icons]).map((value, id) => ({ id, value }));
-  const [cards, setCards] = useState(createCards);
+  const symbols = ["🧠", "⚡", "🎯", "🔮", "💎", "🚀", "🌙", "🔥"];
+  const [cards, setCards] = useState([]);
   const [selected, setSelected] = useState([]);
   const [matched, setMatched] = useState([]);
   const [moves, setMoves] = useState(0);
+  const [started, setStarted] = useState(false);
+  const [seconds, setSeconds] = useState(0);
   const [locked, setLocked] = useState(false);
 
   const reset = () => {
-    setCards(createCards());
+    const shuffled = [...symbols, ...symbols].sort(() => Math.random() - 0.5);
+    setCards(shuffled);
     setSelected([]);
     setMatched([]);
     setMoves(0);
+    setSeconds(0);
+    setStarted(true);
     setLocked(false);
   };
 
-  const choose = card => {
-    if (locked || selected.includes(card.id) || matched.includes(card.value)) return;
+  useEffect(() => {
+    if (!started || matched.length === 16) return;
+    const timer = setInterval(() => setSeconds(s => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [started, matched.length]);
 
-    const next = [...selected, card.id];
-    setSelected(next);
+  const choose = (index) => {
+    if (!started || locked || selected.includes(index) || matched.includes(index)) return;
+    if (selected.length === 0) {
+      setSelected([index]);
+      return;
+    }
 
-    if (next.length === 2) {
-      setMoves(m => m + 1);
-      const first = cards.find(c => c.id === next[0]);
+    const first = selected[0];
+    setSelected([first, index]);
+    setMoves(m => m + 1);
+    setLocked(true);
 
-      if (first.value === card.value) {
-        setMatched(m => [...m, card.value]);
+    if (cards[first] === cards[index]) {
+      setTimeout(() => {
+        setMatched(prev => [...prev, first, index]);
         setSelected([]);
-      } else {
-        setLocked(true);
-        setTimeout(() => {
-          setSelected([]);
-          setLocked(false);
-        }, 800);
-      }
+        setLocked(false);
+      }, 450);
+    } else {
+      setTimeout(() => {
+        setSelected([]);
+        setLocked(false);
+      }, 850);
     }
   };
 
   return (
-    <GamePanel eyebrow="MEMORY TRAINING" title="Memory Matrix" description="Find matching pairs and train your short-term memory.">
-      <GameStats items={[
-        ["MOVES", moves],
-        ["PAIRS FOUND", `${matched.length}/8`],
-        ["PROGRESS", `${matched.length * 12.5}%`]
-      ]} />
-      <div className="memory-grid">
-        {cards.map(card => {
-          const visible = selected.includes(card.id) || matched.includes(card.value);
-          return (
-            <button key={card.id}
-              className={`memory-card ${visible ? "flipped" : ""} ${matched.includes(card.value) ? "matched" : ""}`}
-              onClick={() => choose(card)}>
-              {visible ? card.value : "?"}
-            </button>
-          );
-        })}
-      </div>
-      {matched.length === 8 && <div className="success-message">🎉 You found every pair in {moves} moves!</div>}
-      <GameHint text="Remember the position of every symbol." />
-      <button className="outline-btn" onClick={reset}>↻ Restart game</button>
-    </GamePanel>
+    <>
+      <GameHeader icon={Grid3X3} category="MEMORY TRAINING" title="Memory Matrix" description="Find all matching pairs. How well can you remember?" />
+      <GameStats items={[{label:"MOVES",value:moves},{label:"MATCHED",value:`${matched.length / 2}/8`},{label:"TIME",value:`${seconds}s` }]} />
+      <GamePanel>
+        {!started ? (
+          <div className="game-start">
+            <div className="start-symbol">🧠</div>
+            <h2>Ready to test your memory?</h2>
+            <p>Memorize the cards and find all eight matching pairs.</p>
+            <button className="primary-button" onClick={reset}><Play size={17} /> Start game</button>
+          </div>
+        ) : matched.length === 16 ? (
+          <div className="game-start">
+            <div className="start-symbol">🏆</div>
+            <h2>Memory mastered!</h2>
+            <p>You found every pair in {moves} moves and {seconds} seconds.</p>
+            <button className="primary-button" onClick={reset}><RotateCcw size={17} /> Play again</button>
+          </div>
+        ) : (
+          <div className="memory-grid">
+            {cards.map((symbol, i) => (
+              <button key={i} className={`memory-card ${selected.includes(i) || matched.includes(i) ? "revealed" : ""} ${matched.includes(i) ? "matched" : ""}`} onClick={() => choose(i)}>
+                {selected.includes(i) || matched.includes(i) ? symbol : <span>✦</span>}
+              </button>
+            ))}
+          </div>
+        )}
+      </GamePanel>
+      <div className="game-tip"><Sparkles size={16} /> Tip: Try to remember the positions of cards you have already revealed.</div>
+    </>
   );
 }
 
 function ReactionGame() {
   const [phase, setPhase] = useState("idle");
-  const [time, setTime] = useState(null);
+  const [reaction, setReaction] = useState(null);
   const [best, setBest] = useState(null);
-  const [rounds, setRounds] = useState(0);
   const startTime = useRef(0);
+  const timeout = useRef(null);
 
-  useEffect(() => {
-    if (phase !== "waiting") return;
-    const timer = setTimeout(() => {
-      startTime.current = performance.now();
-      setPhase("ready");
-    }, 1500 + Math.random() * 3500);
-    return () => clearTimeout(timer);
-  }, [phase]);
+  useEffect(() => () => clearTimeout(timeout.current), []);
 
-  const begin = () => {
-    setTime(null);
+  const start = () => {
+    clearTimeout(timeout.current);
+    setReaction(null);
     setPhase("waiting");
+    timeout.current = setTimeout(() => {
+      startTime.current = Date.now();
+      setPhase("ready");
+    }, 1800 + Math.random() * 3200);
   };
 
-  const clickArea = () => {
-    if (phase === "idle" || phase === "result" || phase === "early") {
-      begin();
-    } else if (phase === "waiting") {
+  const click = () => {
+    if (phase === "waiting") {
+      clearTimeout(timeout.current);
       setPhase("early");
     } else if (phase === "ready") {
-      const result = Math.round(performance.now() - startTime.current);
-      setTime(result);
-      setBest(b => b === null ? result : Math.min(b, result));
-      setRounds(r => r + 1);
+      const result = Date.now() - startTime.current;
+      setReaction(result);
+      setBest(prev => prev === null ? result : Math.min(prev, result));
       setPhase("result");
     }
   };
 
   return (
-    <GamePanel eyebrow="SPEED TRAINING" title="Reaction Test" description="Wait for green and click as quickly as possible.">
-      <GameStats items={[
-        ["LAST RESULT", time === null ? "—" : `${time} ms`],
-        ["PERSONAL BEST", best === null ? "—" : `${best} ms`],
-        ["ROUNDS", rounds]
-      ]} />
-      <button className={`reaction-area ${phase}`} onClick={clickArea}>
-        {phase === "idle" && <><span>⚡</span><strong>CLICK TO START</strong><small>Wait for green</small></>}
-        {phase === "waiting" && <><span>⌛</span><strong>WAIT FOR GREEN...</strong><small>Don't click yet!</small></>}
-        {phase === "ready" && <><span>🟢</span><strong>CLICK NOW!</strong><small>As fast as you can</small></>}
-        {phase === "early" && <><span>❌</span><strong>TOO EARLY!</strong><small>Click to try again</small></>}
-        {phase === "result" && <><span>⚡</span><strong>{time} MS</strong><small>Click to play another round</small></>}
-      </button>
-      <GameHint text="Visual reaction times often fall around 200–300 ms, but vary between people and conditions." />
-    </GamePanel>
+    <>
+      <GameHeader icon={Zap} category="REFLEX TRAINING" title="Reaction Test" description="Wait for the green signal. React as quickly as you can." />
+      <GameStats items={[{label:"LAST RESULT",value:reaction === null ? "—" : `${reaction} ms`},{label:"PERSONAL BEST",value:best === null ? "—" : `${best} ms`},{label:"STATUS",value:phase === "ready" ? "GO!" : "READY"}]} />
+      <GamePanel>
+        <button className={`reaction-zone ${phase}`} onClick={click}>
+          {phase === "idle" && <><Target size={48} /><strong>Ready?</strong><span>Press start to begin</span></>}
+          {phase === "waiting" && <><Clock size={48} /><strong>Wait for green...</strong><span>Don't click too early!</span></>}
+          {phase === "ready" && <><Zap size={55} /><strong>CLICK NOW!</strong><span>React as fast as possible</span></>}
+          {phase === "early" && <><span className="reaction-emoji">✕</span><strong>Too early!</strong><span>Wait until the screen turns green.</span></>}
+          {phase === "result" && <><Trophy size={48} /><strong>{reaction} ms</strong><span>{reaction < 200 ? "Incredible reflexes!" : reaction < 300 ? "Great reaction!" : "Keep practising!"}</span></>}
+        </button>
+        <div className="game-actions">
+          <button className="primary-button" onClick={start}><Play size={17} /> {phase === "idle" ? "Start test" : "Try again"}</button>
+        </div>
+      </GamePanel>
+      <div className="game-tip"><Sparkles size={16} /> Tip: Stay relaxed and keep your eyes on the signal.</div>
+    </>
   );
 }
+
+const questions = [
+  {q:"2, 4, 8, 16, ?", a:["24","30","32","36"], correct:2, explanation:"Each number is multiplied by 2."},
+  {q:"3, 6, 11, 18, 27, ?", a:["36","38","40","42"], correct:1, explanation:"The differences are 3, 5, 7, 9 and then 11."},
+  {q:"1, 1, 2, 3, 5, 8, ?", a:["11","12","13","15"], correct:2, explanation:"Each number is the sum of the previous two."},
+  {q:"100, 90, 81, 73, 66, ?", a:["58","60","61","62"], correct:2, explanation:"Subtract 10, 9, 8, 7, then 6."},
+  {q:"2, 6, 18, 54, ?", a:["108","126","162","216"], correct:2, explanation:"Each number is multiplied by 3."},
+  {q:"1, 4, 9, 16, 25, ?", a:["30","32","36","49"], correct:2, explanation:"These are square numbers: 1², 2², 3² and so on."},
+  {q:"5, 10, 8, 16, 14, 28, ?", a:["24","26","30","32"], correct:1, explanation:"Multiply by 2, then subtract 2."},
+  {q:"81, 27, 9, 3, ?", a:["0","1","2","6"], correct:1, explanation:"Each number is divided by 3."}
+];
 
 function LogicGame() {
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [choice, setChoice] = useState(null);
   const [finished, setFinished] = useState(false);
-  const question = puzzles[index];
 
-  const answer = value => {
+  const answer = (i) => {
     if (choice !== null) return;
-    setChoice(value);
-    if (value === question.answer) setScore(s => s + 1);
+    setChoice(i);
+    if (i === questions[index].correct) setScore(s => s + 1);
   };
 
   const next = () => {
-    if (index === puzzles.length - 1) setFinished(true);
+    if (index === questions.length - 1) setFinished(true);
     else {
       setIndex(i => i + 1);
       setChoice(null);
@@ -164,298 +404,128 @@ function LogicGame() {
   };
 
   return (
-    <GamePanel eyebrow="LOGICAL REASONING" title="Logic Sequences" description="Discover the hidden rule and complete each sequence.">
-      <GameStats items={[
-        ["QUESTION", `${finished ? 8 : index + 1}/8`],
-        ["YOUR SCORE", score],
-        ["ACCURACY", `${Math.round(score / (choice === null ? Math.max(index, 1) : index + 1) * 100)}%`]
-      ]} />
-      {finished ? (
-        <div className="logic-finished">
-          <span>🏆</span>
-          <h2>Challenge complete!</h2>
-          <strong>{score}/8</strong>
-          <p>Keep practising your logical reasoning.</p>
-          <button className="primary-btn" onClick={restart}>Play again</button>
-        </div>
-      ) : (
-        <>
-          <div className="question-card">
-            <small>FIND THE MISSING NUMBER</small>
-            <div className="sequence">{question.sequence}</div>
+    <>
+      <GameHeader icon={Puzzle} category="LOGIC TRAINING" title="Logic Sequences" description="Find the hidden patterns and complete each sequence." />
+      <GameStats items={[{label:"QUESTION",value:`${finished ? 8 : index + 1}/8`},{label:"CORRECT",value:score},{label:"PROGRESS",value:`${Math.round((finished ? 8 : index) / 8 * 100)}%`}]} />
+      <GamePanel>
+        {finished ? (
+          <div className="game-start">
+            <div className="start-symbol">🧩</div>
+            <h2>Challenge complete!</h2>
+            <p>You answered {score} out of 8 questions correctly.</p>
+            <div className="result-score">{Math.round(score / 8 * 100)}%</div>
+            <button className="primary-button" onClick={restart}><RotateCcw size={17} /> Try again</button>
           </div>
-          <div className="answer-grid">
-            {question.choices.map(value => (
-              <button key={value} disabled={choice !== null}
-                className={`answer-btn ${choice !== null && value === question.answer ? "correct" : ""} ${choice === value && value !== question.answer ? "wrong" : ""}`}
-                onClick={() => answer(value)}>
-                {value}
-              </button>
-            ))}
-          </div>
-          {choice !== null && (
-            <div className={`feedback ${choice === question.answer ? "good" : "bad"}`}>
-              <strong>{choice === question.answer ? "Correct!" : "Not quite!"}</strong>
-              <p>{question.explanation}</p>
-              <button className="primary-btn" onClick={next}>
-                {index === 7 ? "See results" : "Next question →"}
-              </button>
+        ) : (
+          <div className="logic-content">
+            <div className="progress-track"><div style={{width:`${(index + 1) / 8 * 100}%`}} /></div>
+            <div className="question-label">COMPLETE THE SEQUENCE</div>
+            <h2 className="sequence">{questions[index].q.split(", ").map((n, i) => <span key={i} className={i === 0 ? "first-number" : ""}>{n}{i < 5 ? "," : ""} </span>)}<span className="question-mark">?</span></h2>
+            <div className="answer-grid">
+              {questions[index].a.map((a, i) => (
+                <button key={i} className={`answer-option ${choice !== null && i === questions[index].correct ? "correct" : ""} ${choice === i && i !== questions[index].correct ? "incorrect" : ""}`} onClick={() => answer(i)}>{a}</button>
+              ))}
             </div>
-          )}
-        </>
-      )}
-    </GamePanel>
+            {choice !== null && (
+              <div className="answer-feedback">
+                <strong>{choice === questions[index].correct ? "Correct!" : "Not quite!"}</strong>
+                <p>{questions[index].explanation}</p>
+                <button className="primary-button" onClick={next}>{index === 7 ? "See results" : "Next question"} <ChevronRight size={17} /></button>
+              </div>
+            )}
+          </div>
+        )}
+      </GamePanel>
+      <div className="game-tip"><Sparkles size={16} /> Tip: Look for multiplication, addition and alternating patterns.</div>
+    </>
   );
 }
 
 function DodgeGame() {
+  const [running, setRunning] = useState(false);
   const [lane, setLane] = useState(2);
   const [obstacles, setObstacles] = useState([]);
   const [score, setScore] = useState(0);
-  const [running, setRunning] = useState(false);
   const [gameOver, setGameOver] = useState(false);
   const laneRef = useRef(2);
+  const obstacleRef = useRef([]);
   const scoreRef = useRef(0);
-  const endedRef = useRef(false);
 
-  const move = direction => {
+  const move = (direction) => {
     if (!running) return;
-    setLane(current => {
-      const next = Math.max(0, Math.min(4, current + direction));
-      laneRef.current = next;
-      return next;
-    });
+    const next = Math.max(0, Math.min(4, laneRef.current + direction));
+    laneRef.current = next;
+    setLane(next);
   };
+
+  useEffect(() => {
+    const keyHandler = (e) => {
+      if (["ArrowLeft", "a", "A"].includes(e.key)) { e.preventDefault(); move(-1); }
+      if (["ArrowRight", "d", "D"].includes(e.key)) { e.preventDefault(); move(1); }
+    };
+    window.addEventListener("keydown", keyHandler);
+    return () => window.removeEventListener("keydown", keyHandler);
+  });
+
+  useEffect(() => {
+    if (!running) return;
+    const interval = setInterval(() => {
+      let next = obstacleRef.current.map(o => ({...o, y:o.y + 5}));
+      if (Math.random() < 0.12) next.push({id:Date.now(), lane:Math.floor(Math.random() * 5), y:0});
+      if (next.some(o => o.y > 78 && o.y < 94 && o.lane === laneRef.current)) {
+        setRunning(false);
+        setGameOver(true);
+      }
+      next = next.filter(o => o.y < 105);
+      obstacleRef.current = next;
+      setObstacles(next);
+      scoreRef.current += 1;
+      setScore(Math.floor(scoreRef.current / 4));
+    }, 100);
+    return () => clearInterval(interval);
+  }, [running]);
 
   const start = () => {
     laneRef.current = 2;
+    obstacleRef.current = [];
     scoreRef.current = 0;
-    endedRef.current = false;
     setLane(2);
-    setScore(0);
     setObstacles([]);
+    setScore(0);
     setGameOver(false);
     setRunning(true);
   };
 
-  useEffect(() => {
-    if (!running) return;
-
-    const handleKey = event => {
-      if (["ArrowLeft", "a", "A"].includes(event.key)) {
-        event.preventDefault();
-        move(-1);
-      }
-      if (["ArrowRight", "d", "D"].includes(event.key)) {
-        event.preventDefault();
-        move(1);
-      }
-    };
-
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [running]);
-
-  useEffect(() => {
-    if (!running) return;
-
-    const timer = setInterval(() => {
-      if (endedRef.current) return;
-
-      setObstacles(previous => {
-        const moved = previous
-          .map(item => ({ ...item, y: item.y + 1 }))
-          .filter(item => item.y <= 5);
-
-        const collision = moved.some(item => item.y >= 5 && item.lane === laneRef.current);
-
-        if (collision) {
-          endedRef.current = true;
-          setRunning(false);
-          setGameOver(true);
-          return moved;
-        }
-
-        const passed = previous.filter(item => item.y === 4 && item.lane !== laneRef.current).length;
-        if (passed) {
-          scoreRef.current += passed;
-          setScore(scoreRef.current);
-        }
-
-        if (Math.random() < 0.65) {
-          moved.push({
-            lane: Math.floor(Math.random() * 5),
-            y: 0,
-            id: Math.random()
-          });
-        }
-
-        return moved;
-      });
-    }, Math.max(170, 480 - scoreRef.current * 8));
-
-    return () => clearInterval(timer);
-  }, [running, score]);
-
   return (
-    <GamePanel eyebrow="VISUAL REACTION TRAINING" title="Neuro Dodge" description="Avoid incoming obstacles. Survive as long as possible.">
-      <GameStats items={[
-        ["SCORE", score],
-        ["STATUS", gameOver ? "CRASHED" : running ? "ACTIVE" : "READY"],
-        ["SPEED", `${Math.min(10, 1 + Math.floor(score / 5))}/10`]
-      ]} />
-      <div className="dodge-board">
-        {Array.from({ length: 5 }, (_, i) => (
-          <div className="dodge-lane" key={i}>
-            {obstacles.filter(o => o.lane === i).map(o => (
-              <div key={o.id} className="dodge-obstacle" style={{ top: `${o.y * 16.66}%` }}>✕</div>
-            ))}
-            {lane === i && <div className="dodge-player">▲</div>}
-          </div>
-        ))}
-      </div>
-      {gameOver && <div className="success-message">Game over! Your score: {score}</div>}
-      <div className="dodge-controls">
-        <button className="outline-btn" disabled={!running} onClick={() => move(-1)}>← LEFT</button>
-        <button className="primary-btn" onClick={start}>{running ? "RESTART" : "START GAME"}</button>
-        <button className="outline-btn" disabled={!running} onClick={() => move(1)}>RIGHT →</button>
-      </div>
-      <GameHint text="Use ← → or A / D on your keyboard. You can also use the buttons." />
-    </GamePanel>
-  );
-}
-
-function GamePanel({ eyebrow, title, description, children }) {
-  return (
-    <div className="game-panel">
-      <div className="game-top">
-        <div>
-          <span className="eyebrow">{eyebrow}</span>
-          <h2>{title}</h2>
-          <p>{description}</p>
-        </div>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function GameStats({ items }) {
-  return (
-    <div className="game-stats">
-      {items.map(([label, value]) => (
-        <div key={label}>
-          <small>{label}</small>
-          <strong>{value}</strong>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function GameHint({ text }) {
-  return <p className="game-hint">{text}</p>;
-}
-
-export default function App() {
-  const [active, setActive] = useState("home");
-
-  const games = [
-    { id: "memory", name: "Memory Matrix", icon: "🧠", description: "Train your memory", level: "MEMORY" },
-    { id: "reaction", name: "Reaction Test", icon: "⚡", description: "Test your reflexes", level: "SPEED" },
-    { id: "logic", name: "Logic Sequences", icon: "🔢", description: "Challenge your reasoning", level: "LOGIC" },
-    { id: "dodge", name: "Neuro Dodge", icon: "🎮", description: "Dodge obstacles and train your reflexes", level: "FOCUS" }
-  ];
-
-  const currentGame = games.find(game => game.id === active);
-
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <a className="brand" href="#" onClick={e => { e.preventDefault(); setActive("home"); }}>
-          <span className="brand-icon">N</span>
-          <span>NEURO<span className="brand-light">LAB</span><small>BRAIN PERFORMANCE</small></span>
-        </a>
-        <div className="side-label">MENU</div>
-        <button className={`nav-item ${active === "home" ? "selected" : ""}`} onClick={() => setActive("home")}>⌂ <span>Dashboard</span></button>
-        <div className="side-label">TRAIN YOUR BRAIN</div>
-        {games.map(game => (
-          <button key={game.id} className={`nav-item ${active === game.id ? "selected" : ""}`} onClick={() => setActive(game.id)}>
-            <span>{game.icon}</span><span>{game.name}</span>
-          </button>
-        ))}
-        <div className="sidebar-bottom">
-          <div className="status-dot"></div>
-          <span>All systems ready</span>
-          <small>NEUROLAB · 1.0</small>
-        </div>
-      </aside>
-
-      <main className="main-content">
-        <header className="topbar">
-          <div>
-            <span className="eyebrow">COGNITIVE PERFORMANCE PLATFORM</span>
-            <h1>{active === "home" ? "Train your mind." : currentGame?.name}</h1>
-          </div>
-          <div className="top-right"><span className="live-dot"></span> TRAINING MODE</div>
-        </header>
-
-        {active === "home" ? (
-          <>
-            <section className="hero">
-              <div className="hero-copy">
-                <span className="eyebrow">WELCOME TO NEUROLAB</span>
-                <h2>Make your mind<br />your <span>strongest asset.</span></h2>
-                <p>Challenge your memory, sharpen your reflexes and develop your logical thinking through interactive brain games.</p>
-                <button className="primary-btn" onClick={() => setActive("memory")}>Start training <span>→</span></button>
+    <>
+      <GameHeader icon={Target} category="FOCUS TRAINING" title="Neuro Dodge" description="Avoid incoming obstacles. Stay focused for as long as possible." />
+      <GameStats items={[{label:"SCORE",value:score},{label:"LANE",value:lane + 1},{label:"STATUS",value:running ? "ACTIVE" : gameOver ? "FINISHED" : "READY"}]} />
+      <GamePanel>
+        <div className="dodge-game">
+          <div className="dodge-topline"><span>NEURAL ARENA</span><span>← → MOVE</span></div>
+          <div className="dodge-track">
+            {[0,1,2,3,4].map(i => <div className="dodge-lane" key={i} />)}
+            {obstacles.map(o => <div key={o.id} className="obstacle" style={{left:`${o.lane * 20 + 10}%`,top:`${o.y}%`}} />)}
+            <div className="player" style={{left:`${lane * 20 + 10}%`}}><Brain size={23} /></div>
+            {!running && (
+              <div className="dodge-overlay">
+                <div className="start-symbol">{gameOver ? "💥" : "🎮"}</div>
+                <h2>{gameOver ? "Game over!" : "Ready to dodge?"}</h2>
+                <p>{gameOver ? `You scored ${score} points.` : "Use the arrow keys or buttons to move."}</p>
+                <button className="primary-button" onClick={start}><Play size={17} /> {gameOver ? "Play again" : "Start game"}</button>
               </div>
-              <div className="brain-art">
-                <div className="orbit orbit-one"></div>
-                <div className="orbit orbit-two"></div>
-                <div className="brain-core">🧠</div>
-                <div className="orbit-label label-one">FOCUS</div>
-                <div className="orbit-label label-two">THINK</div>
-                <div className="orbit-label label-three">REACT</div>
-              </div>
-            </section>
-
-            <div className="section-heading">
-              <div><span className="eyebrow">YOUR TRAINING ARENA</span><h2>Choose your challenge</h2></div>
-              <span className="muted">4 GAMES AVAILABLE</span>
-            </div>
-
-            <section className="game-cards">
-              {games.map((game, i) => (
-                <button className="game-card" key={game.id} onClick={() => setActive(game.id)}>
-                  <div className="card-top">
-                    <span className="card-icon">{game.icon}</span>
-                    <span className="card-number">0{i + 1}</span>
-                  </div>
-                  <span className="card-type">{game.level} TRAINING</span>
-                  <h3>{game.name}</h3>
-                  <p>{game.description}. Improve through practice and challenge yourself.</p>
-                  <div className="card-bottom"><span>PLAY NOW</span><span>↗</span></div>
-                </button>
-              ))}
-            </section>
-
-            <section className="bottom-note">
-              <span>✦</span>
-              <div><strong>Consistency beats intensity.</strong><p>Short, regular training sessions can help you practise specific cognitive skills.</p></div>
-            </section>
-            <footer>NEUROLAB © 2026 <span>BUILT FOR CURIOUS MINDS</span></footer>
-          </>
-        ) : (
-          <section className="game-view">
-            <button className="back-btn" onClick={() => setActive("home")}>← Back to dashboard</button>
-            {active === "memory" && <MemoryGame />}
-            {active === "reaction" && <ReactionGame />}
-            {active === "logic" && <LogicGame />}
-            {active === "dodge" && <DodgeGame />}
-            <footer>NEUROLAB © 2026 <span>BUILT FOR CURIOUS MINDS</span></footer>
-          </section>
-        )}
-      </main>
-    </div>
+            )}
+          </div>
+          <div className="dodge-controls">
+            <button onClick={() => move(-1)} disabled={!running}>←</button>
+            <span>MOVE</span>
+            <button onClick={() => move(1)} disabled={!running}>→</button>
+          </div>
+        </div>
+      </GamePanel>
+      <div className="game-tip"><Sparkles size={16} /> Tip: Keep your eyes ahead and move early to avoid obstacles.</div>
+    </>
   );
 }
+
+export default App;
