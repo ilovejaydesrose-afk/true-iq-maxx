@@ -1,181 +1,242 @@
 
-import React, { useState } from 'react';
-import {
-  Gamepad2, Home, Trophy, Users, Compass, MessageCircle,
-  Search, Bell, Settings, Plus, Flame, Star, ChevronRight,
-  Crown, Zap, Target, Menu, X, Play, Clock, TrendingUp
-} from 'lucide-react';
+import React, { useEffect, useState } from "react";
 
-const games = [
-  { name: 'Fortnite', category: 'Battle Royale', players: '245K', rating: '4.9', color: '#7658ff', emoji: '🎯' },
-  { name: 'Roblox', category: 'Sandbox', players: '182K', rating: '4.8', color: '#e64b58', emoji: '🎮' },
-  { name: 'Minecraft', category: 'Survival', players: '126K', rating: '4.9', color: '#48a66a', emoji: '⛏️' },
-  { name: 'Valorant', category: 'FPS', players: '98K', rating: '4.7', color: '#e85a68', emoji: '⚔️' },
-  { name: 'Counter-Strike 2', category: 'FPS', players: '87K', rating: '4.8', color: '#d49b48', emoji: '💥' },
-  { name: 'Rocket League', category: 'Sports', players: '64K', rating: '4.6', color: '#398edb', emoji: '🚀' }
+const puzzles = [
+  { sequence: "2, 4, 8, 16, ?", choices: [24, 30, 32, 36], answer: 32, explanation: "Each number is multiplied by 2." },
+  { sequence: "3, 6, 11, 18, ?", choices: [25, 26, 27, 29], answer: 27, explanation: "The differences are +3, +5, +7, +9." },
+  { sequence: "1, 1, 2, 3, 5, 8, ?", choices: [11, 12, 13, 15], answer: 13, explanation: "Each number is the sum of the previous two." },
+  { sequence: "100, 90, 81, 73, ?", choices: [64, 65, 66, 67], answer: 66, explanation: "Subtract 10, then 9, then 8, then 7." },
+  { sequence: "2, 6, 18, 54, ?", choices: [108, 144, 162, 216], answer: 162, explanation: "Each number is multiplied by 3." },
+  { sequence: "5, 10, 20, 35, ?", choices: [45, 50, 55, 60], answer: 55, explanation: "Add 5, then 10, then 15, then 20." },
+  { sequence: "81, 27, 9, 3, ?", choices: [0, 1, 2, 6], answer: 1, explanation: "Each number is divided by 3." },
+  { sequence: "1, 4, 9, 16, ?", choices: [20, 24, 25, 36], answer: 25, explanation: "These are consecutive square numbers." }
 ];
 
-const players = [
-  { name: 'ShadowX', tag: 'Top 1 Global', score: '24,850', level: 99, avatar: '🌑' },
-  { name: 'NovaPrime', tag: 'Legend', score: '23,420', level: 94, avatar: '⚡' },
-  { name: 'VoidWalker', tag: 'Elite', score: '21,890', level: 91, avatar: '👾' },
-  { name: 'PixelGhost', tag: 'Diamond', score: '20,450', level: 87, avatar: '👻' },
-  { name: 'FrostByte', tag: 'Diamond', score: '19,780', level: 83, avatar: '❄️' }
-];
+const icons = ["🚀", "🧠", "⚡", "🎯", "🌙", "💎", "🔥", "🪐"];
 
-export default function App() {
-  const [page, setPage] = useState('Overview');
-  const [search, setSearch] = useState('');
-  const [menu, setMenu] = useState(false);
+function shuffle(items) {
+  return [...items].sort(() => Math.random() - 0.5);
+}
 
-  const navigation = [
-    { label: 'Overview', icon: Home },
-    { label: 'Discover', icon: Compass },
-    { label: 'Leaderboards', icon: Trophy },
-    { label: 'Community', icon: Users },
-    { label: 'Messages', icon: MessageCircle }
-  ];
+function MemoryGame() {
+  const [cards, setCards] = useState(() => shuffle([...icons, ...icons]).map((v, i) => ({ id: i, value: v })));
+  const [selected, setSelected] = useState([]);
+  const [matched, setMatched] = useState([]);
+  const [moves, setMoves] = useState(0);
+  const [locked, setLocked] = useState(false);
 
-  const filteredGames = games.filter(g => g.name.toLowerCase().includes(search.toLowerCase()));
+  const reset = () => {
+    setCards(shuffle([...icons, ...icons]).map((v, i) => ({ id: i, value: v })));
+    setSelected([]);
+    setMatched([]);
+    setMoves(0);
+    setLocked(false);
+  };
+
+  const choose = (card) => {
+    if (locked || selected.includes(card.id) || matched.includes(card.value)) return;
+
+    const next = [...selected, card.id];
+    setSelected(next);
+
+    if (next.length === 2) {
+      setMoves(m => m + 1);
+      const first = cards.find(c => c.id === next[0]);
+      if (first.value === card.value) {
+        setMatched(m => [...m, card.value]);
+        setSelected([]);
+      } else {
+        setLocked(true);
+        setTimeout(() => {
+          setSelected([]);
+          setLocked(false);
+        }, 800);
+      }
+    }
+  };
+
+  const won = matched.length === icons.length;
 
   return (
-    <div className="app-shell">
-      <aside className={`sidebar ${menu ? 'open' : ''}`}>
-        <div className="brand">
-          <div className="brand-icon"><Gamepad2 size={23}/></div>
-          <span>true-iq<span className="purple">-maxx</span></span>
-          <button className="mobile-close" onClick={() => setMenu(false)}><X/></button>
-        </div>
-
-        <div className="side-label">MENU</div>
-        <nav>
-          {navigation.map(item => (
-            <button key={item.label}
-              className={`nav-item ${page === item.label ? 'active' : ''}`}
-              onClick={() => {setPage(item.label); setMenu(false);}}>
-              <item.icon size={19}/><span>{item.label}</span>
-              {item.label === 'Messages' && <span className="nav-count">3</span>}
-            </button>
-          ))}
-        </nav>
-
-        <div className="side-label games-label">YOUR GAMES</div>
-        {games.slice(0, 4).map(game => (
-          <button className="game-nav" key={game.name} onClick={() => setPage(game.name)}>
-            <span>{game.emoji}</span>{game.name}
-          </button>
-        ))}
-
-        <div className="sidebar-bottom">
-          <div className="upgrade-card">
-            <Crown size={20}/>
-            <strong>Unlock your potential</strong>
-            <p>Discover the premium gaming experience.</p>
-            <button onClick={() => setPage('Premium')}>Explore Premium <ChevronRight size={15}/></button>
-          </div>
-          <div className="user-mini">
-            <div className="avatar">👤</div>
-            <div><strong>Guest Player</strong><small>Level 1 · Newcomer</small></div>
-            <Settings size={17} className="settings-icon"/>
-          </div>
-        </div>
-      </aside>
-
-      <main className="main-content">
-        <header className="topbar">
-          <button className="mobile-menu" onClick={() => setMenu(true)}><Menu/></button>
-          <div className="breadcrumb">Workspace <span>/</span> <strong>{page}</strong></div>
-          <div className="top-actions">
-            <div className="search-box">
-              <Search size={17}/>
-              <input placeholder="Search games, players..." value={search} onChange={e => setSearch(e.target.value)}/>
-              <kbd>⌘ K</kbd>
-            </div>
-            <button className="icon-button" aria-label="Notifications"><Bell size={19}/><i/></button>
-            <div className="top-avatar">👤</div>
-          </div>
-        </header>
-
-        <div className="content">
-          <div className="welcome-row">
-            <div>
-              <div className="eyebrow"><span className="live-dot"/> YOUR GAMING UNIVERSE</div>
-              <h1>{page === 'Overview' ? 'Level up your game.' : page}</h1>
-              <p className="subtitle">Your games. Your community. Your legacy.</p>
-            </div>
-            <button className="primary-button" onClick={() => setPage('Discover')}><Plus size={18}/> Explore games</button>
-          </div>
-
-          {page === 'Overview' && <>
-            <section className="hero-card">
-              <div className="hero-content">
-                <div className="hero-tag"><Flame size={14}/> THE NEXT LEVEL STARTS HERE</div>
-                <h2>Play together.<br/><span>Rise above.</span></h2>
-                <p>Connect with gamers, track your progress and compete for the top spot.</p>
-                <button className="hero-button" onClick={() => setPage('Discover')}>Explore your universe <ChevronRight size={17}/></button>
-              </div>
-              <div className="hero-art">
-                <div className="orb orb-one"/><div className="orb orb-two"/>
-                <div className="hero-controller">🎮</div>
-                <div className="floating-stat stat-one"><Trophy size={17}/> Top rankings</div>
-                <div className="floating-stat stat-two"><Zap size={17}/> New challenges</div>
-              </div>
-            </section>
-
-            <section className="stats-grid">
-              <div className="stat-card"><div className="stat-top"><span>COMMUNITY PLAYERS</span><Users size={18}/></div><strong>128.4K</strong><small><TrendingUp size={13}/> Growing community</small></div>
-              <div className="stat-card"><div className="stat-top"><span>GAMES DISCOVERED</span><Gamepad2 size={18}/></div><strong>2,450+</strong><small>Explore something new</small></div>
-              <div className="stat-card"><div className="stat-top"><span>ACTIVE COMPETITIONS</span><Trophy size={18}/></div><strong>36</strong><small>Find your next challenge</small></div>
-              <div className="stat-card"><div className="stat-top"><span>ACHIEVEMENTS</span><Star size={18}/></div><strong>850+</strong><small>Earn your recognition</small></div>
-            </section>
-
-            <div className="section-heading"><div><h2>Popular games</h2><p>Discover what everyone is playing</p></div><button onClick={() => setPage('Discover')}>View all <ChevronRight size={16}/></button></div>
-            <section className="game-grid">
-              {games.slice(0, 4).map((game, i) => <GameCard key={game.name} game={game} index={i} onClick={() => setPage(game.name)}/>)}
-            </section>
-
-            <div className="bottom-grid">
-              <section className="panel">
-                <div className="section-heading compact"><div><h2>Global leaderboard</h2><p>The community's best players</p></div><button onClick={() => setPage('Leaderboards')}>Full ranking <ChevronRight size={15}/></button></div>
-                {players.slice(0, 4).map((player, i) => <div className="player-row" key={player.name}><span className={`rank rank-${i+1}`}>{i+1}</span><div className="player-avatar">{player.avatar}</div><div className="player-info"><strong>{player.name}</strong><small>{player.tag}</small></div><strong className="player-score">{player.score}</strong></div>)}
-              </section>
-              <section className="panel activity-panel">
-                <div className="section-heading compact"><div><h2>Community activity</h2><p>What's happening right now</p></div></div>
-                <div className="activity-item"><div className="activity-icon purple-bg">🏆</div><div><strong>New tournament announced</strong><p>Community Championship · Just now</p></div></div>
-                <div className="activity-item"><div className="activity-icon blue-bg">🎮</div><div><strong>New games trending</strong><p>Discover the latest favorites · 5m ago</p></div></div>
-                <div className="activity-item"><div className="activity-icon green-bg">👥</div><div><strong>Community growing</strong><p>New players joined today · 12m ago</p></div></div>
-              </section>
-            </div>
-          </>}
-
-          {page !== 'Overview' && <>
-            <section className="panel page-panel">
-              {page === 'Discover' ? <>
-                <div className="section-heading"><div><h2>Discover games</h2><p>Find your next obsession.</p></div></div>
-                <div className="game-grid">{filteredGames.map((game, i) => <GameCard key={game.name} game={game} index={i} onClick={() => setPage(game.name)}/>)}</div>
-              </> : page === 'Leaderboards' ? <>
-                <h2>Global Leaderboard</h2><p>Top community players (demo data)</p>
-                {players.map((player, i) => <div className="player-row" key={player.name}><span className={`rank rank-${i+1}`}>{i+1}</span><div className="player-avatar">{player.avatar}</div><div className="player-info"><strong>{player.name}</strong><small>{player.tag} · Level {player.level}</small></div><strong className="player-score">{player.score}</strong></div>)}
-              </> : page === 'Community' ? <><h2>Community</h2><p>Meet gamers, find teammates and build your crew.</p><div className="empty-state">👥<strong>Your community starts here.</strong><span>Community features are coming soon.</span></div></>
-              : page === 'Messages' ? <><h2>Messages</h2><p>Stay connected with your gaming friends.</p><div className="empty-state">💬<strong>Your inbox is waiting.</strong><span>Messaging will be available when accounts are connected.</span></div></>
-              : page === 'Premium' ? <><h2>Premium experience</h2><p>More ways to play, compete and connect.</p><div className="empty-state">👑<strong>Premium is coming soon.</strong><span>Stay tuned for exclusive features.</span></div></>
-              : <><h2>{page}</h2><p>Game details and community hub.</p><div className="empty-state">🎮<strong>Game hub coming soon.</strong><span>Discover players and stats for {page}.</span></div></>}
-            </section>
-          </>}
-          <footer>© 2026 true-iq-maxx <span>Built for gamers, by gamers.</span></footer>
-        </div>
-      </main>
+    <div className="game-panel">
+      <div className="game-top">
+        <div><span className="eyebrow">MEMORY TRAINING</span><h2>Memory Matrix</h2><p>Find all matching pairs. Train your short-term memory.</p></div>
+        <button className="outline-btn" onClick={reset}>↻ Restart</button>
+      </div>
+      <div className="game-stats">
+        <div><small>MOVES</small><strong>{moves}</strong></div>
+        <div><small>PAIRS FOUND</small><strong>{matched.length}/{icons.length}</strong></div>
+        <div><small>PROGRESS</small><strong>{Math.round(matched.length / icons.length * 100)}%</strong></div>
+      </div>
+      <div className="memory-grid">
+        {cards.map(card => {
+          const visible = selected.includes(card.id) || matched.includes(card.value);
+          return <button key={card.id} className={`memory-card ${visible ? "flipped" : ""} ${matched.includes(card.value) ? "matched" : ""}`} onClick={() => choose(card)}>{visible ? card.value : "?"}</button>;
+        })}
+      </div>
+      {won && <div className="success-message">🎉 Perfect! You found every pair in {moves} moves.</div>}
+      <p className="game-hint">Tip: Pay attention to the position of every symbol.</p>
     </div>
   );
 }
 
-function GameCard({ game, index, onClick }) {
-  return <button className="game-card" onClick={onClick}>
-    <div className="game-art" style={{'--game-color': game.color}}>
-      <span className="game-emoji">{game.emoji}</span><span className="game-number">0{index+1}</span>
-      <span className="game-play"><Play size={16} fill="currentColor"/></span>
+function ReactionGame() {
+  const [phase, setPhase] = useState("idle");
+  const [time, setTime] = useState(null);
+  const [best, setBest] = useState(null);
+  const [rounds, setRounds] = useState(0);
+  const [start, setStart] = useState(0);
+
+  useEffect(() => {
+    if (phase !== "waiting") return;
+    const delay = 1500 + Math.random() * 3500;
+    const timer = setTimeout(() => {
+      setStart(performance.now());
+      setPhase("ready");
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const begin = () => {
+    setTime(null);
+    setPhase("waiting");
+  };
+
+  const clickArea = () => {
+    if (phase === "idle" || phase === "result" || phase === "early") {
+      begin();
+    } else if (phase === "waiting") {
+      setPhase("early");
+    } else if (phase === "ready") {
+      const result = Math.round(performance.now() - start);
+      setTime(result);
+      setBest(b => b === null ? result : Math.min(b, result));
+      setRounds(r => r + 1);
+      setPhase("result");
+    }
+  };
+
+  return (
+    <div className="game-panel">
+      <div className="game-top"><div><span className="eyebrow">SPEED TRAINING</span><h2>Reaction Test</h2><p>Test how fast your brain responds to a visual signal.</p></div><span className="pill">Milliseconds</span></div>
+      <div className="game-stats">
+        <div><small>LAST RESULT</small><strong>{time === null ? "—" : `${time} ms`}</strong></div>
+        <div><small>PERSONAL BEST</small><strong>{best === null ? "—" : `${best} ms`}</strong></div>
+        <div><small>ROUNDS</small><strong>{rounds}</strong></div>
+      </div>
+      <button className={`reaction-area ${phase}`} onClick={clickArea}>
+        {phase === "idle" && <><span>⚡</span><strong>CLICK TO START</strong><small>Wait for green</small></>}
+        {phase === "waiting" && <><span>⌛</span><strong>WAIT FOR GREEN...</strong><small>Don't click yet!</small></>}
+        {phase === "ready" && <><span>🟢</span><strong>CLICK NOW!</strong><small>As fast as you can</small></>}
+        {phase === "early" && <><span>❌</span><strong>TOO EARLY!</strong><small>Click to try again</small></>}
+        {phase === "result" && <><span>⚡</span><strong>{time} MS</strong><small>Click to play another round</small></>}
+      </button>
+      <p className="game-hint">Average human visual reaction times are often around 200–300 ms. Results vary with conditions.</p>
     </div>
-    <div className="game-details"><div><strong>{game.name}</strong><small>{game.category}</small></div><div className="game-rating"><Star size={13} fill="currentColor"/> {game.rating}</div></div>
-    <div className="game-players"><span><i/> {game.players} players</span><ChevronRight size={15}/></div>
-  </button>;
+  );
+}
+
+function LogicGame() {
+  const [index, setIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [choice, setChoice] = useState(null);
+  const [finished, setFinished] = useState(false);
+  const question = puzzles[index];
+
+  const answer = (value) => {
+    if (choice !== null) return;
+    setChoice(value);
+    if (value === question.answer) setScore(s => s + 1);
+  };
+
+  const next = () => {
+    if (index === puzzles.length - 1) {
+      setFinished(true);
+    } else {
+      setIndex(i => i + 1);
+      setChoice(null);
+    }
+  };
+
+  const restart = () => {
+    setIndex(0);
+    setScore(0);
+    setChoice(null);
+    setFinished(false);
+  };
+
+  return (
+    <div className="game-panel">
+      <div className="game-top"><div><span className="eyebrow">LOGICAL REASONING</span><h2>Logic Sequences</h2><p>Discover the hidden rule and complete each number sequence.</p></div><span className="pill">Challenge</span></div>
+      <div className="game-stats">
+        <div><small>QUESTION</small><strong>{finished ? puzzles.length : index + 1}/{puzzles.length}</strong></div>
+        <div><small>YOUR SCORE</small><strong>{score}</strong></div>
+        <div><small>ACCURACY</small><strong>{Math.round(score / (choice === null ? Math.max(index, 1) : index + 1) * 100)}%</strong></div>
+      </div>
+      {finished ? (
+        <div className="logic-finished"><span>🏆</span><h2>Challenge complete!</h2><strong>{score} / {puzzles.length}</strong><p>{score === puzzles.length ? "Perfect score. Incredible reasoning!" : "Keep practising to improve your score."}</p><button className="primary-btn" onClick={restart}>Play again</button></div>
+      ) : (
+        <>
+          <div className="question-card"><small>FIND THE MISSING NUMBER</small><div className="sequence">{question.sequence}</div></div>
+          <div className="answer-grid">
+            {question.choices.map(value => <button key={value} onClick={() => answer(value)} disabled={choice !== null} className={`answer-btn ${choice !== null && value === question.answer ? "correct" : ""} ${choice === value && value !== question.answer ? "wrong" : ""}`}>{value}</button>)}
+          </div>
+          {choice !== null && <div className={`feedback ${choice === question.answer ? "good" : "bad"}`}><strong>{choice === question.answer ? "Correct!" : "Not quite!"}</strong><p>{question.explanation}</p><button className="primary-btn" onClick={next}>{index === puzzles.length - 1 ? "See results" : "Next question →"}</button></div>}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function App() {
+  const [active, setActive] = useState("home");
+  const [scores, setScores] = useState({});
+
+  const games = [
+    { id: "memory", name: "Memory Matrix", icon: "🧠", description: "Train your memory", level: "Memory" },
+    { id: "reaction", name: "Reaction Test", icon: "⚡", description: "Test your reflexes", level: "Speed" },
+    { id: "logic", name: "Logic Sequences", icon: "🔢", description: "Challenge your reasoning", level: "Logic" }
+  ];
+
+  const currentGame = games.find(g => g.id === active);
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <a className="brand" href="#" onClick={() => setActive("home")}><span className="brand-icon">N</span><span>NEURO<span className="brand-light">LAB</span><small>BRAIN PERFORMANCE</small></span></a>
+        <div className="side-label">MENU</div>
+        <button className={`nav-item ${active === "home" ? "selected" : ""}`} onClick={() => setActive("home")}>⌂ <span>Dashboard</span></button>
+        <div className="side-label">TRAIN YOUR BRAIN</div>
+        {games.map(game => <button key={game.id} className={`nav-item ${active === game.id ? "selected" : ""}`} onClick={() => setActive(game.id)}><span>{game.icon}</span><span>{game.name}</span></button>)}
+        <div className="sidebar-bottom"><div className="status-dot"></div><span>All systems ready</span><small>NEUROLAB · 1.0</small></div>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar"><div><span className="eyebrow">COGNITIVE PERFORMANCE PLATFORM</span><h1>{active === "home" ? "Train your mind." : currentGame?.name}</h1></div><div className="top-right"><span className="live-dot"></span> TRAINING MODE</div></header>
+
+        {active === "home" ? (
+          <>
+            <section className="hero">
+              <div className="hero-copy"><span className="eyebrow">WELCOME TO NEUROLAB</span><h2>Make your mind<br/>your <span>strongest asset.</span></h2><p>Challenge your memory, sharpen your reflexes and develop your logical thinking through interactive brain games.</p><button className="primary-btn" onClick={() => setActive("memory")}>Start training <span>→</span></button></div>
+              <div className="brain-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="brain-core">🧠</div><div className="orbit-label label-one">FOCUS</div><div className="orbit-label label-two">THINK</div><div className="orbit-label label-three">REACT</div></div>
+            </section>
+            <div className="section-heading"><div><span className="eyebrow">YOUR TRAINING ARENA</span><h2>Choose your challenge</h2></div><span className="muted">3 GAMES AVAILABLE</span></div>
+            <section className="game-cards">
+              {games.map((game, i) => <button className="game-card" key={game.id} onClick={() => setActive(game.id)}><div className="card-top"><span className="card-icon">{game.icon}</span><span className="card-number">0{i + 1}</span></div><span className="card-type">{game.level} TRAINING</span><h3>{game.name}</h3><p>{game.description}. Improve through practice and challenge yourself.</p><div className="card-bottom"><span>PLAY NOW</span><span>↗</span></div></button>)}
+            </section>
+            <section className="bottom-note"><span>✦</span><div><strong>Consistency beats intensity.</strong><p>Short, regular training sessions can help you practise specific cognitive skills.</p></div></section>
+            <footer>NEUROLAB © 2026 <span>BUILT FOR CURIOUS MINDS</span></footer>
+          </>
+        ) : (
+          <section className="game-view">
+            <button className="back-btn" onClick={() => setActive("home")}>← Back to dashboard</button>
+            {active === "memory" && <MemoryGame />}
+            {active === "reaction" && <ReactionGame />}
+            {active === "logic" && <LogicGame />}
+            <footer>NEUROLAB © 2026 <span>BUILT FOR CURIOUS MINDS</span></footer>
+          </section>
+        )}
+      </main>
+    </div>
+  );
 }
